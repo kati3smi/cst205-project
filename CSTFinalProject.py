@@ -100,21 +100,6 @@ class ImageEditor(QWidget):
 
             
 
-        
-    # def upload1(self):
-    #     #open window to select an image file and then saves the path
-    #     root = tk.Tk()
-    #     root.withdraw()
-    #     # Bring the dialog to the front
-    #     root.attributes("-topmost", True)
-
-    #     file_path = filedialog.askopenfilename(
-    #         title="Select a file",
-    #         filetypes=[("JPG files", "*.jpg"), ("PNG files", "*.png"), ("IMG files", "*.img")]
-    #     )
-
-    #     self.imagePath1 = file_path
-    #     self.imagePathLabel1.setText(file_path)
 
     def upload1(self):
         file_path, _ = QFileDialog.getOpenFileName(
