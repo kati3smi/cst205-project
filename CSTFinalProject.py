@@ -1,7 +1,8 @@
 import sys
-from PySide6.QtWidgets import (QApplication, QWidget, QPushButton, QLabel, QVBoxLayout, QComboBox,QHBoxLayout)
+from PySide6.QtWidgets import (QApplication, QWidget, QPushButton, QLabel, QVBoxLayout, QComboBox,QHBoxLayout, QSlider, QFileDialog, QGraphicsOpacityEffect)
 from PySide6.QtCore import Slot
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
 from functools import partial
 import tkinter as tk
 from tkinter import filedialog
@@ -41,8 +42,12 @@ class ImageEditor(QWidget):
 
 
         #Image Display
-        imageLabel = QLabel(self)
-        vboxL.addWidget(imageLabel)
+        self.imageLabel = QLabel(self)
+        vboxL.addWidget(self.imageLabel)
+
+        self.opacityEffect = QGraphicsOpacityEffect()
+        self.opacityEffect.setOpacity(1.0)
+        self.imageLabel.setGraphicsEffect(self.opacityEffect)
     
         vboxRT = QVBoxLayout()
         self.vboxRB = QVBoxLayout()
@@ -57,6 +62,17 @@ class ImageEditor(QWidget):
         vboxRT.addWidget(imageUpload1)
         self.imagePathLabel1 = QLabel("No Image Selected")
         vboxRT.addWidget(self.imagePathLabel1)
+
+        # Opacity Slider
+        self.opacityLabel = QLabel("Opacity: 100%")
+        vboxRT.addWidget(self.opacityLabel)
+
+        self.opacitySlider = QSlider(Qt.Horizontal)
+        self.opacitySlider.setRange(0, 100)
+        self.opacitySlider.setValue(100)
+        self.opacitySlider.valueChanged.connect(self.changeOpacity)
+
+        vboxRT.addWidget(self.opacitySlider)
         
 
     
@@ -78,23 +94,44 @@ class ImageEditor(QWidget):
         self.resize(400, 400)
         self.show()
 
+    def changeOpacity(self, value):
+        self.opacityEffect.setOpacity(value / 100)
+        self.opacityLabel.setText(f"Opacity: {value}%")
+
             
 
         
-    def upload1(self):
-        #open window to select an image file and then saves the path
-        root = tk.Tk()
-        root.withdraw()
-        # Bring the dialog to the front
-        root.attributes("-topmost", True)
+    # def upload1(self):
+    #     #open window to select an image file and then saves the path
+    #     root = tk.Tk()
+    #     root.withdraw()
+    #     # Bring the dialog to the front
+    #     root.attributes("-topmost", True)
 
-        file_path = filedialog.askopenfilename(
-            title="Select a file",
-            filetypes=[("JPG files", "*.jpg"), ("PNG files", "*.png"), ("IMG files", "*.img")]
+    #     file_path = filedialog.askopenfilename(
+    #         title="Select a file",
+    #         filetypes=[("JPG files", "*.jpg"), ("PNG files", "*.png"), ("IMG files", "*.img")]
+    #     )
+
+    #     self.imagePath1 = file_path
+    #     self.imagePathLabel1.setText(file_path)
+
+    def upload1(self):
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select an Image",
+            "",
+            "Image Files (*.jpg *.jpeg *.png)"
         )
 
-        self.imagePath1 = file_path
-        self.imagePathLabel1.setText(file_path)
+        if file_path:
+            self.imagePath1 = file_path
+            self.imagePathLabel1.setText(file_path)
+
+            pixmap = QPixmap(file_path)
+            self.imageLabel.setPixmap(
+                pixmap.scaled(300, 400, Qt.KeepAspectRatio)
+            )    
 
     def delLayer(self, button, index):
         self.vboxRB.removeWidget(button)
