@@ -1,3 +1,8 @@
+'''
+deprecated ui file kept for demonstrative purposes, ignore unless shown by team (please)
+
+
+
 import sys
 from PySide6.QtWidgets import (QApplication, QWidget, QPushButton, QLabel, QVBoxLayout, QComboBox,QHBoxLayout, QSlider, QFileDialog, QGraphicsOpacityEffect)
 from PySide6.QtCore import Slot
@@ -248,3 +253,5 @@ class ImageEditor2(QWidget):
 my_app = QApplication([])
 my_win = ImageEditor()
 sys.exit(my_app.exec())
+
+'''
