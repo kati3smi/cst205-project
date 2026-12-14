@@ -218,6 +218,8 @@ class Window(QWidget):
                 widget.blend.currentText(),
                 widget.opacity.value(),
                 widget.vis_button.isChecked(),
+                widget.rgb_values,
+                widget.rgb_change
             )
             for widget in reversed(widgets)
         ]

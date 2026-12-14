@@ -27,10 +27,13 @@ blend_name = [
 
 
 class RGBPopup(QWidget):
+    colorChanged = Signal()
     def __init__(self):
         super().__init__()
 
         layout = QVBoxLayout(self)
+
+        self.colors = {}
 
         for name in ['R', 'G', 'B']:
             row = QHBoxLayout()
@@ -43,17 +46,25 @@ class RGBPopup(QWidget):
             slider.setRange(-100, 100)
             slider.setValue(0)
 
-            # TODO : change to connect to color_functions.py
+            self.colors[name] = slider
+
             slider.valueChanged.connect(
                 lambda value, output=value_label:
                 output.setText(str(value))
             )
+            slider.valueChanged.connect(lambda: self.colorChanged.emit())
 
             row.addWidget(label)
             row.addWidget(slider)
             row.addWidget(value_label)
 
             layout.addLayout(row)
+
+    def get_values(self):
+        return {
+            name: color.value()
+            for name, color in self.colors.items()
+        }
 
 
 class LayerWidget(QWidget):
@@ -121,12 +132,17 @@ class LayerWidget(QWidget):
 
         rgb_sliders = QMenu(rgb_button)
 
-        rgb_popup = RGBPopup()
-        action = QWidgetAction(rgb_sliders)
-        action.setDefaultWidget(rgb_popup)
+        self.rgb_values = {'R': 0, 'R': 0, 'B': 0}
+        self.rgb_change = False
 
+        self.rgb_popup = RGBPopup()
+
+        action = QWidgetAction(rgb_sliders)
+        action.setDefaultWidget(self.rgb_popup)
         rgb_sliders.addAction(action)
         rgb_button.setMenu(rgb_sliders)
+
+        self.rgb_popup.colorChanged.connect(self.get_color)
 
         #add rgb sliders to top layout
         h_layout.addWidget(rgb_button)
@@ -153,7 +169,9 @@ class LayerWidget(QWidget):
 
         # change to change opacity of image
         self.opacity.valueChanged.connect(
-            lambda: self.settingsChanged.emit(),
+            lambda: self.settingsChanged.emit()
+        )
+        self.opacity.valueChanged.connect(
             lambda value, output=o_value:
             output.setText(str(value))
         )
@@ -166,6 +184,11 @@ class LayerWidget(QWidget):
         # add layouts to self layout
         v_layout.addLayout(h_layout)
         v_layout.addLayout(o_layout)
+
+    def get_color(self):
+        self.rgb_values = self.rgb_popup.get_values()
+        self.rgb_change = True
+        self.settingsChanged.emit()
 
 
 
