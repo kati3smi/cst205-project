@@ -4,8 +4,10 @@ yoyoyo this one was made by kt YUH
 
 import sys
 from pathlib import Path
-from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSlider, 
-                               QToolButton, QMenu, QWidgetAction, QPushButton, QComboBox)
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSlider,
+    QToolButton, QMenu, QWidgetAction, QPushButton, QComboBox
+)
 from PySide6.QtCore import Qt, Signal
 
 blend_name = [
@@ -28,6 +30,7 @@ blend_name = [
 
 class RGBPopup(QWidget):
     colorChanged = Signal()
+
     def __init__(self):
         super().__init__()
 
@@ -52,7 +55,10 @@ class RGBPopup(QWidget):
                 lambda value, output=value_label:
                 output.setText(str(value))
             )
-            slider.valueChanged.connect(lambda: self.colorChanged.emit())
+
+            slider.valueChanged.connect(
+                lambda: self.colorChanged.emit()
+            )
 
             row.addWidget(label)
             row.addWidget(slider)
@@ -70,6 +76,7 @@ class RGBPopup(QWidget):
 class LayerWidget(QWidget):
     deleteRequested = Signal(object)
     settingsChanged = Signal()
+
     def __init__(self, image_path):
         super().__init__()
 
@@ -103,7 +110,6 @@ class LayerWidget(QWidget):
         # add visibility button to top layout
         h_layout.addWidget(self.vis_button)
 
-
         # create layer name
         self.image_path = image_path
         layer_name = QLabel(Path(self.image_path).name)
@@ -112,7 +118,6 @@ class LayerWidget(QWidget):
         #add layer name to top layout
         h_layout.addWidget(layer_name)
 
-
         # create blend dropdown
         self.blend = QComboBox()
         self.blend.addItems(blend_name)
@@ -120,8 +125,9 @@ class LayerWidget(QWidget):
 
         # connect blend to actually blend images
         self.blend.currentTextChanged.connect(
-            lambda : self.settingsChanged.emit()
+            lambda: self.settingsChanged.emit()
         )
+
         # add blend to top layout
         h_layout.addWidget(self.blend)
 
@@ -132,7 +138,12 @@ class LayerWidget(QWidget):
 
         rgb_sliders = QMenu(rgb_button)
 
-        self.rgb_values = {'R': 0, 'R': 0, 'B': 0}
+        self.rgb_values = {
+            'R': 0,
+            'G': 0,
+            'B': 0
+        }
+
         self.rgb_change = False
 
         self.rgb_popup = RGBPopup()
@@ -142,7 +153,9 @@ class LayerWidget(QWidget):
         rgb_sliders.addAction(action)
         rgb_button.setMenu(rgb_sliders)
 
-        self.rgb_popup.colorChanged.connect(self.get_color)
+        self.rgb_popup.colorChanged.connect(
+            self.get_color
+        )
 
         #add rgb sliders to top layout
         h_layout.addWidget(rgb_button)
@@ -150,13 +163,13 @@ class LayerWidget(QWidget):
         #create delete button
         delete_button = QPushButton('x')
         delete_button.setFixedSize(20, 20)
+        
         delete_button.clicked.connect(
             lambda: self.deleteRequested.emit(self)
         )
 
         # add delete button to top layout
         h_layout.addWidget(delete_button)
-
 
         # create opacity slider
         o_label = QLabel('Opacity:')
@@ -171,6 +184,7 @@ class LayerWidget(QWidget):
         self.opacity.valueChanged.connect(
             lambda: self.settingsChanged.emit()
         )
+
         self.opacity.valueChanged.connect(
             lambda value, output=o_value:
             output.setText(str(value))
