@@ -5,8 +5,6 @@ import uuid
 
 TEXT_FOLDER = Path(__file__).parent / "texts"
 
-
-#create texts folder
 def create_text_folder():
     TEXT_FOLDER.mkdir(exist_ok=True)
 
