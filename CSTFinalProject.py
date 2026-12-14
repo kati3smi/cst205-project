@@ -6,8 +6,8 @@ from PySide6.QtGui import QPixmap
 from functools import partial
 from PIL import Image
 from PIL.ImageQt import ImageQt
-import tkinter as tk
-from tkinter import filedialog
+#import tkinter as tk
+#from tkinter import filedialog
 
 from color_functions import (decrease_red, decrease_green, decrease_blue, increase_red, increase_green, increase_blue)
 
