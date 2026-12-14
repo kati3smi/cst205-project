@@ -4,8 +4,12 @@ from PySide6.QtCore import Slot
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from functools import partial
+from PIL import Image
+from PIL.ImageQt import ImageQt
 import tkinter as tk
 from tkinter import filedialog
+
+from color_functions import (decrease_red, decrease_green, decrease_blue, increase_red, increase_green, increase_blue)
 
 #creates a dictionary to be used by color selector
 Modes = {
@@ -32,6 +36,8 @@ class ImageEditor(QWidget):
         self.layers = []
         self.imagePath1 = "none"
         self.mode = 0
+        self.image = None # For color manip functions
+        self.originalImage = None
         
         self.color = Qt.white
         hbox = QHBoxLayout()
@@ -74,7 +80,37 @@ class ImageEditor(QWidget):
 
         vboxRT.addWidget(self.opacitySlider)
         
+        ####### Color Sliders ##########
+        
+        ### Red! ###
+        self.redLabel = QLabel("Red: 100%")
+        vboxRT.addWidget(self.redLabel)
 
+        self.redSlider = QSlider(Qt.Horizontal)
+        self.redSlider.setRange(-100, 100)
+        self.redSlider.setValue(0)
+        self.redSlider.valueChanged.connect(self.changeRed)
+        vboxRT.addWidget(self.redSlider)
+
+        ### Green! ###
+        self.greenLabel = QLabel("Green: 100%")
+        vboxRT.addWidget(self.greenLabel)
+
+        self.greenSlider = QSlider(Qt.Horizontal)
+        self.greenSlider.setRange(-100, 100)
+        self.greenSlider.setValue(0)
+        self.greenSlider.valueChanged.connect(self.changeGreen)
+        vboxRT.addWidget(self.greenSlider)
+
+        ### The third one! ###
+        self.blueLabel = QLabel("Blue: 100%")
+        vboxRT.addWidget(self.blueLabel)
+
+        self.blueSlider = QSlider(Qt.Horizontal)
+        self.blueSlider.setRange(-100, 100)
+        self.blueSlider.setValue(0)
+        self.blueSlider.valueChanged.connect(self.changeBlue)
+        vboxRT.addWidget(self.blueSlider)
     
 
         #Mode Selector
@@ -98,7 +134,56 @@ class ImageEditor(QWidget):
         self.opacityEffect.setOpacity(value / 100)
         self.opacityLabel.setText(f"Opacity: {value}%")
 
-            
+    def changeRed(self, value):
+        if (self.image == None):
+            print("ERROR: No image initialized")
+            return
+        self.image = self.originalImage.copy()
+        change_val = abs(value) * 0.01
+        if (value < 0):
+            self.image = decrease_red(self.image, change_val)
+        elif (value > 0):
+            self.image = increase_red(self.image, change_val)
+        qimage = ImageQt(self.image) # Update displayed image
+        pixmap = QPixmap.fromImage(qimage)
+        self.imageLabel.setPixmap(
+            pixmap.scaled(300, 400, Qt.KeepAspectRatio)
+        )
+        self.redLabel.setText(f"Red: {value}%")
+
+    def changeGreen(self, value):
+        if (self.image == None):
+            print("ERROR: No image initialized")
+            return
+        self.image = self.originalImage.copy()
+        change_val = abs(value) * 0.01
+        if (value < 0):
+            self.image = decrease_green(self.image, change_val)
+        elif (value > 0):
+            self.image = increase_green(self.image, change_val)
+        qimage = ImageQt(self.image) # Update displayed image
+        pixmap = QPixmap.fromImage(qimage)
+        self.imageLabel.setPixmap(
+            pixmap.scaled(300, 400, Qt.KeepAspectRatio)
+        )
+        self.greenLabel.setText(f"Green: {value}%")
+
+    def changeBlue(self, value):
+        if (self.image == None):
+            print("ERROR: No image initialized")
+            return
+        self.image = self.originalImage.copy()
+        change_val = abs(value) * 0.01
+        if (value < 0):
+            self.image = decrease_blue(self.image, change_val)
+        elif (value > 0):
+            self.image = increase_blue(self.image, change_val)
+        qimage = ImageQt(self.image) # Update displayed image
+        pixmap = QPixmap.fromImage(qimage)
+        self.imageLabel.setPixmap(
+            pixmap.scaled(300, 400, Qt.KeepAspectRatio)
+        )
+        self.blueLabel.setText(f"Blue: {value}%")
 
 
     def upload1(self):
@@ -112,6 +197,8 @@ class ImageEditor(QWidget):
         if file_path:
             self.imagePath1 = file_path
             self.imagePathLabel1.setText(file_path)
+            self.originalImage = Image.open(file_path).copy()
+            self.image = self.originalImage.copy()
 
             pixmap = QPixmap(file_path)
             self.imageLabel.setPixmap(
