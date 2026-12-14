@@ -28,10 +28,13 @@ class Window(QWidget):
         self.canvas = QLabel()
         self.canvas.setPixmap(self.base_image.toqpixmap())
 
+<<<<<<< HEAD
         self.save_button = QPushButton('Save Image')
         self.save_button.clicked.connect(self.save_image)
         self.vbox.addWidget(self.save_button)
 
+=======
+>>>>>>> b303c576b67043b98fbb8cea0543f63b6411b75a
         self.add_button = QPushButton('Add Layer')
         self.add_button.clicked.connect(self.add_layer)
         self.vbox.addWidget(self.add_button)
@@ -56,12 +59,15 @@ class Window(QWidget):
 
         self.count = 0
 
+<<<<<<< HEAD
     def save_image(self):
         pixmap = self.canvas.pixmap()
         check = pixmap.save("output.png")
         if not check:
             print("failed")
         print("saveimagecalled")
+=======
+>>>>>>> b303c576b67043b98fbb8cea0543f63b6411b75a
     def add_layer(self):
         image_path, _ = QFileDialog.getOpenFileName(
             self,
