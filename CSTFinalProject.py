@@ -1,8 +1,13 @@
 import sys
-from PySide6.QtWidgets import (QApplication, QWidget, QPushButton, QLabel, QVBoxLayout, QComboBox,QHBoxLayout, QSlider, QFileDialog, QGraphicsOpacityEffect)
+from PySide6.QtWidgets import (
+    QApplication, QWidget, QPushButton, QLabel, QVBoxLayout, QComboBox,
+    QHBoxLayout, QSlider, QFileDialog, QGraphicsOpacityEffect,
+    QGraphicsView, QGraphicsScene, QGraphicsItem, QGraphicsTextItem,
+    QLineEdit, QFontComboBox, QSpinBox, QColorDialog
+)
 from PySide6.QtCore import Slot
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QFont, QColor
 from functools import partial
 from PIL import Image
 from PIL.ImageQt import ImageQt
@@ -40,6 +45,8 @@ class ImageEditor(QWidget):
         self.originalImage = None
         
         self.color = Qt.white
+        self.text_color = QColor("white")
+
         hbox = QHBoxLayout()
         vboxL = QVBoxLayout()
         vboxR = QVBoxLayout()
@@ -48,12 +55,14 @@ class ImageEditor(QWidget):
 
 
         #Image Display
-        self.imageLabel = QLabel(self)
+        self.scene = QGraphicsScene()
+        self.imageLabel = QGraphicsView(self.scene)
+        self.imageItem = None
+        self.imageLabel.setMinimumSize(320, 420)
         vboxL.addWidget(self.imageLabel)
 
         self.opacityEffect = QGraphicsOpacityEffect()
         self.opacityEffect.setOpacity(1.0)
-        self.imageLabel.setGraphicsEffect(self.opacityEffect)
     
         vboxRT = QVBoxLayout()
         self.vboxRB = QVBoxLayout()
@@ -111,6 +120,35 @@ class ImageEditor(QWidget):
         self.blueSlider.setValue(0)
         self.blueSlider.valueChanged.connect(self.changeBlue)
         vboxRT.addWidget(self.blueSlider)
+
+        self.text_input = QLineEdit()
+        self.text_input.setPlaceholderText("Enter text")
+        self.text_input.textChanged.connect(self.changeText)
+        vboxRT.addWidget(self.text_input)
+
+        self.font_box = QFontComboBox()
+        self.font_box.currentFontChanged.connect(self.changeFont)
+        vboxRT.addWidget(self.font_box)
+
+        self.font_size = QSpinBox()
+        self.font_size.setRange(8, 150)
+        self.font_size.setValue(30)
+        self.font_size.valueChanged.connect(self.changeFontSize)
+        vboxRT.addWidget(self.font_size)
+
+        self.textColorButton = QPushButton("Text Color")
+        self.textColorButton.clicked.connect(self.chooseTextColor)
+        vboxRT.addWidget(self.textColorButton)
+
+        self.addTextButton = QPushButton("Add Text")
+        self.addTextButton.clicked.connect(self.addText)
+        vboxRT.addWidget(self.addTextButton)
+
+        self.deleteTextButton = QPushButton("Delete Selected Text")
+        self.deleteTextButton.clicked.connect(self.deleteText)
+        vboxRT.addWidget(self.deleteTextButton)
+
+        self.scene.selectionChanged.connect(self.textSelected)
     
 
         #Mode Selector
@@ -127,11 +165,33 @@ class ImageEditor(QWidget):
     
 
         self.setLayout(hbox)
-        self.resize(400, 400)
+        self.resize(700, 600)
         self.show()
 
+    def updateImageDisplay(self):
+        if self.image is None:
+            return
+
+        qimage = ImageQt(self.image.convert("RGBA"))
+        pixmap = QPixmap.fromImage(qimage)
+        pixmap = pixmap.scaled(300, 400, Qt.KeepAspectRatio)
+
+        if self.imageItem is None:
+            self.imageItem = self.scene.addPixmap(pixmap)
+            self.imageItem.setZValue(-1)
+        else:
+            self.imageItem.setPixmap(pixmap)
+
+        self.scene.setSceneRect(
+            0,
+            0,
+            pixmap.width(),
+            pixmap.height()
+        )
+
     def changeOpacity(self, value):
-        self.opacityEffect.setOpacity(value / 100)
+        if self.imageItem is not None:
+            self.imageItem.setOpacity(value / 100)
         self.opacityLabel.setText(f"Opacity: {value}%")
 
     def changeRed(self, value):
@@ -146,9 +206,7 @@ class ImageEditor(QWidget):
             self.image = increase_red(self.image, change_val)
         qimage = ImageQt(self.image) # Update displayed image
         pixmap = QPixmap.fromImage(qimage)
-        self.imageLabel.setPixmap(
-            pixmap.scaled(300, 400, Qt.KeepAspectRatio)
-        )
+        self.updateImageDisplay()
         self.redLabel.setText(f"Red: {value}%")
 
     def changeGreen(self, value):
@@ -163,9 +221,7 @@ class ImageEditor(QWidget):
             self.image = increase_green(self.image, change_val)
         qimage = ImageQt(self.image) # Update displayed image
         pixmap = QPixmap.fromImage(qimage)
-        self.imageLabel.setPixmap(
-            pixmap.scaled(300, 400, Qt.KeepAspectRatio)
-        )
+        self.updateImageDisplay()
         self.greenLabel.setText(f"Green: {value}%")
 
     def changeBlue(self, value):
@@ -180,9 +236,7 @@ class ImageEditor(QWidget):
             self.image = increase_blue(self.image, change_val)
         qimage = ImageQt(self.image) # Update displayed image
         pixmap = QPixmap.fromImage(qimage)
-        self.imageLabel.setPixmap(
-            pixmap.scaled(300, 400, Qt.KeepAspectRatio)
-        )
+        self.updateImageDisplay()
         self.blueLabel.setText(f"Blue: {value}%")
 
 
@@ -200,10 +254,123 @@ class ImageEditor(QWidget):
             self.originalImage = Image.open(file_path).copy()
             self.image = self.originalImage.copy()
 
-            pixmap = QPixmap(file_path)
-            self.imageLabel.setPixmap(
-                pixmap.scaled(300, 400, Qt.KeepAspectRatio)
-            )    
+            self.updateImageDisplay()
+
+    def addText(self):
+        text = self.text_input.text()
+
+        if not text:
+            return
+
+        self.scene.clearSelection()
+
+        font = QFont(self.font_box.currentFont())
+        font.setPointSize(self.font_size.value())
+
+        textItem = self.scene.addText(text, font)
+        textItem.setDefaultTextColor(self.text_color)
+
+        textItem.setFlag(
+            QGraphicsItem.GraphicsItemFlag.ItemIsMovable,
+            True
+        )
+
+        textItem.setFlag(
+            QGraphicsItem.GraphicsItemFlag.ItemIsSelectable,
+            True
+        )
+
+        textItem.setPos(50, 50)
+        textItem.setZValue(1)
+        textItem.setSelected(True)
+
+    def getSelectedText(self):
+        for item in self.scene.selectedItems():
+            if isinstance(item, QGraphicsTextItem):
+                return item
+
+        return None
+
+    def textSelected(self):
+        item = self.getSelectedText()
+
+        if item is None:
+            return
+
+        font = item.font()
+
+        self.text_input.blockSignals(True)
+        self.font_box.blockSignals(True)
+        self.font_size.blockSignals(True)
+
+        self.text_input.setText(item.toPlainText())
+        self.font_box.setCurrentFont(font)
+        self.font_size.setValue(font.pointSize())
+
+        self.text_input.blockSignals(False)
+        self.font_box.blockSignals(False)
+        self.font_size.blockSignals(False)
+
+        self.text_color = item.defaultTextColor()
+
+    def changeText(self, text):
+        item = self.getSelectedText()
+
+        if item is not None:
+            item.setPlainText(text)
+
+    def changeFont(self, font):
+        item = self.getSelectedText()
+
+        if item is None:
+            return
+
+        currentFont = item.font()
+        currentFont.setFamily(font.family())
+        item.setFont(currentFont)
+
+    def changeFontSize(self, size):
+        item = self.getSelectedText()
+
+        if item is None:
+            return
+
+        font = item.font()
+        font.setPointSize(size)
+        item.setFont(font)
+
+    def chooseTextColor(self):
+        item = self.getSelectedText()
+
+        if item is not None:
+            currentColor = item.defaultTextColor()
+        else:
+            currentColor = self.text_color
+
+        color = QColorDialog.getColor(
+            currentColor,
+            self
+        )
+
+        if not color.isValid():
+            return
+
+        self.text_color = color
+
+        if item is not None:
+            item.setDefaultTextColor(color)
+
+    def deleteText(self):
+        item = self.getSelectedText()
+
+        if item is None:
+            return
+
+        self.scene.removeItem(item)
+
+        self.text_input.blockSignals(True)
+        self.text_input.clear()
+        self.text_input.blockSignals(False)
 
     def delLayer(self, button, index):
         self.vboxRB.removeWidget(button)

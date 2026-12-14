@@ -7,7 +7,7 @@ def decrease_red(image, dec_amount):
     if (dec_amount > 1.0) or (dec_amount < 0.0):
         print("Invalid percentage for decreasing red")
         return image
-    dered_list = [(int(p[0]*(1 - dec_amount)), p[1], p[2]) for p in image.get_flattened_data()]
+    dered_list = [(int(p[0]*(1 - dec_amount)), p[1], p[2]) for p in image.getdata()]
     image.putdata(dered_list)
     return image
 
@@ -16,7 +16,7 @@ def increase_red(image, dec_amount):
     if (dec_amount > 1.0) or (dec_amount < 0.0):
         print("Invalid percentage for increasing red")
         return image
-    inred_list = [(min(255,int(p[0]*(1 + dec_amount))), p[1], p[2]) for p in image.get_flattened_data()] # Upper bound of 255 for each pixel
+    inred_list = [(min(255,int(p[0]*(1 + dec_amount))), p[1], p[2]) for p in image.getdata()] # Upper bound of 255 for each pixel
     image.putdata(inred_list)
     return image
 
@@ -25,7 +25,7 @@ def decrease_green(image, dec_amount):
     if (dec_amount > 1.0) or (dec_amount < 0.0):
         print("Invalid percentage for decreasing green")
         return image
-    degreen_list = [(p[0], int(p[1]*(1 - dec_amount)), p[2]) for p in image.get_flattened_data()]
+    degreen_list = [(p[0], int(p[1]*(1 - dec_amount)), p[2]) for p in image.getdata()]
     image.putdata(degreen_list)
     return image
 
@@ -34,7 +34,7 @@ def increase_green(image, dec_amount):
     if (dec_amount > 1.0) or (dec_amount < 0.0):
         print("Invalid percentage for increasing green")
         return image
-    ingreen_list = [(p[0], min(255,int(p[1]*(1 + dec_amount))), p[2]) for p in image.get_flattened_data()]
+    ingreen_list = [(p[0], min(255,int(p[1]*(1 + dec_amount))), p[2]) for p in image.getdata()]
     image.putdata(ingreen_list)
     return image
 
@@ -43,7 +43,7 @@ def decrease_blue(image, dec_amount):
     if (dec_amount > 1.0) or (dec_amount < 0.0):
         print("Invalid percentage for decreasing blue")
         return image
-    deblue_list = [(p[0], p[1], int(p[2]*(1 - dec_amount))) for p in image.get_flattened_data()]
+    deblue_list = [(p[0], p[1], int(p[2]*(1 - dec_amount))) for p in image.getdata()]
     image.putdata(deblue_list)
     return image
 
@@ -52,6 +52,6 @@ def increase_blue(image, dec_amount):
     if (dec_amount > 1.0) or (dec_amount < 0.0):
         print("Invalid percentage for increasing blue")
         return image
-    inblue_list = [(p[0], p[1], min(255,int(p[2]*(1 + dec_amount))) ) for p in image.get_flattened_data()]
+    inblue_list = [(p[0], p[1], min(255,int(p[2]*(1 + dec_amount))) ) for p in image.getdata()]
     image.putdata(inblue_list)
     return image
